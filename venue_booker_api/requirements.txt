@@ -1,0 +1,4 @@
+Django>=5.2,<7.0
+djangorestframework>=3.16
+requests>=2.32
+twilio>=9.0
