@@ -12,7 +12,6 @@ from .models import Venue, Enquiry
 from .serializers import VenueSerializer, EnquirySerializer
 from .permissions import IsOwnerOrReadOnly
 from .pagination import VenueCursorPagination, VenueLimitOffsetPagination
-from rest_framework.versioning import URLPathVersioning
 
 class VenueViewSet(ModelViewSet):
     queryset = Venue.objects.all().order_by("id")
@@ -21,7 +20,6 @@ class VenueViewSet(ModelViewSet):
     search_fields = ["name", "city"]
     ordering_fields = ["price_per_day", "capacity", "name"]
     pagination_class = VenueLimitOffsetPagination
-    versioning_class = URLPathVersioning
 
     def get_permissions(self):
         if self.action == "destroy":
@@ -32,17 +30,20 @@ class VenueViewSet(ModelViewSet):
         serializer.save(owner=self.request.user)
 
 class VenueFeedViewSet(ReadOnlyModelViewSet):
+    versioning_class = None
     queryset = Venue.objects.all().order_by("-created_at")
     serializer_class = VenueSerializer
     pagination_class = VenueCursorPagination
 
 class CityListView(APIView):
+    versioning_class = None
     permission_classes = [AllowAny]
     def get(self, request):
         cities = list(Venue.objects.order_by("city").values_list("city", flat=True).distinct())
         return Response({"cities": cities})
 
 class VenueWeatherView(APIView):
+    versioning_class = None
     def get(self, request, venue_id):
         venue = get_object_or_404(Venue, pk=venue_id)
         api_key = getattr(settings, "OPENWEATHER_API_KEY", "")
@@ -72,6 +73,7 @@ class VenueWeatherView(APIView):
             return Response({"detail": "Weather service unavailable"}, status=503)
 
 class GitHubUserView(APIView):
+    versioning_class = None
     def get(self, request, username):
         try:
             response = requests.get(
@@ -92,6 +94,7 @@ class GitHubUserView(APIView):
             return Response({"detail": "GitHub service unavailable"}, status=503)
 
 class VenuePriceHintView(APIView):
+    versioning_class = None
     def get(self, request, venue_id):
         venue = get_object_or_404(Venue, pk=venue_id)
         try:
@@ -115,6 +118,8 @@ class VenuePriceHintView(APIView):
             return Response({"detail": "Price service unavailable"}, status=503)
 
 class EnquiryCreateView(APIView):
+    permission_classes = [AllowAny]
+
     def post(self, request):
         serializer = EnquirySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -152,6 +157,7 @@ class EnquiryCreateView(APIView):
 
 
 class APIRootView(APIView):
+    versioning_class = None
     permission_classes = [AllowAny]
 
     def get(self, request):
